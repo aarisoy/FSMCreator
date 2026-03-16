@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowchart Creator — Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/theme.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/design-tools.css">
+</head>
+<body>
+<div id="workspace-page" style="display:block;">
+<div id="app">
+<header id="titlebar">
+  <button class="tb-btn" onclick="window.location.href='../../index.html'"><span class="icon">←</span> Home</button>
+  <div class="tb-sep"></div>
+  <div class="tb-logo"><div class="tb-logo-icon">FL</div>Flowchart Creator</div>
+  <div class="tb-sep"></div>
+  <button class="tb-btn success" onclick="flowGenerateAndRender()"><span class="icon">⚙</span> Generate Code</button>
+  <button class="tb-btn" onclick="saveSvgAsPng('flow-svg','flowchart-design.png')"><span class="icon">🖼</span> Save as PNG</button>
+  <button class="tb-btn" onclick="toggleHelpPanel('flow-help')"><span class="icon">❔</span> Help</button>
+  <div class="tb-spacer"></div>
+  <button class="theme-toggle" onclick="toggleTheme()"><span id="ti">☀</span><span id="tl">Light</span></button>
+</header>
+<div class="tool-help" id="flow-help">
+  <div class="tool-help-card">
+    <div class="tool-help-title">Flowchart Designer Quick Steps</div>
+    <ol>
+      <li>Pick a shape mindset from Toolbox (process, decision, start/end).</li>
+      <li>Click any canvas node to load and edit its properties on the right.</li>
+      <li>Adjust generator input on the left for code-friendly step definitions.</li>
+      <li>Press <strong>Generate Code</strong> and choose output type (C++ or Pseudo).</li>
+      <li>Copy output or export your diagram using <strong>Save as PNG</strong>.</li>
+    </ol>
+  </div>
+</div>
+<div id="workspace" class="tool-workspace">
+  <div class="side-panel" id="left-panel">
+    <div class="panel-hd">Toolbox<button onclick="collapsePanel('l')" title="Collapse">◀</button></div>
+    <div class="palette">
+      <div class="pal-item"><div class="p-icon pi-s">◻</div>Process</div>
+      <div class="pal-item"><div class="p-icon pi-i">◇</div>Decision</div>
+      <div class="pal-item"><div class="p-icon pi-f">⬭</div>Start / End</div>
+      <div class="pal-item"><div class="p-icon pi-t">↔</div>Connector</div>
+    </div>
+    <div class="tool-config">
+      <div class="panel-hd panel-hd-mini">Generator Input</div>
+      <div class="pg">
+        <div class="pl">Flow Name</div>
+        <div class="field-help">Short project name used as generated class/flow label.</div>
+        <input class="pf" id="flow-name" value="InputValidationFlow" placeholder="Example: CheckoutFlow">
+      </div>
+      <div class="pg">
+        <div class="pl">Steps (title | type | next)</div>
+        <div class="field-help">One step per line. Use process or decision as the type.</div>
+        <textarea class="pf" id="flow-steps" rows="8" placeholder="Start|process|S2">Start|process|S2
+Validate Input|decision|S3
+Process Data|process|END</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div id="cc" class="tool-cc">
+    <div id="cw" class="tool-cw">
+      <button id="elb" onclick="expandPanel('l')" title="Expand">▶</button>
+      <button id="erb" onclick="expandPanel('r')" title="Expand">◀</button>
+      <svg id="flow-svg" class="fsm-svg tool-svg" viewBox="0 0 1200 700">
+        <g id="flow-node-1" class="flow-node tool-node" data-name="Start" data-type="start" data-description="Flow entry point" data-next="S2">
+          <rect x="80" y="70" width="220" height="80" rx="12" fill="none" stroke="var(--accent)" />
+          <text class="node-label" x="190" y="118" text-anchor="middle" fill="var(--text)">Start</text>
+        </g>
+        <g id="flow-node-2" class="flow-node tool-node" data-name="Validate Input" data-type="decision" data-description="Checks constraints before branching" data-next="S3">
+          <polygon points="500,210 620,290 500,370 380,290" fill="none" stroke="var(--warn)" />
+          <text class="node-label" x="500" y="297" text-anchor="middle" fill="var(--text)">Validate Input</text>
+        </g>
+        <g id="flow-node-3" class="flow-node tool-node" data-name="Process Data" data-type="process" data-description="Runs processing" data-next="END">
+          <rect x="760" y="240" width="240" height="90" rx="12" fill="none" stroke="var(--accent2)" />
+          <text class="node-label" x="880" y="293" text-anchor="middle" fill="var(--text)">Process Data</text>
+        </g>
+        <line x1="300" y1="110" x2="380" y2="260" stroke="var(--text)" />
+        <line x1="620" y1="290" x2="760" y2="285" stroke="var(--text)" />
+      </svg>
+      <div class="code-panel">
+        <div class="code-panel-head">
+          <strong>Generated Output</strong>
+          <div class="code-actions">
+            <select id="flow-output-type">
+              <option value="cpp">C++ Skeleton</option>
+              <option value="pseudo">Pseudo Code</option>
+            </select>
+            <button class="tb-btn" onclick="flowGenerateAndRender()">Refresh</button>
+            <button class="tb-btn" onclick="copyFlowCode()">Copy</button>
+          </div>
+        </div>
+        <pre id="flow-code-output" class="code-output"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="side-panel" id="right-panel">
+    <div class="panel-hd">Properties<button onclick="collapsePanel('r')" title="Collapse">▶</button></div>
+    <div class="pg">
+      <div class="pl">Selected Node</div>
+      <div class="field-help">Node currently selected from canvas.</div>
+      <div class="tool-selected" id="flow-selected-name">—</div>
+    </div>
+    <div class="pg">
+      <div class="pl">Name</div>
+      <div class="field-help">Display name shown inside the selected node.</div>
+      <input class="pf" id="flow-prop-name" placeholder="Example: Validate Request">
+    </div>
+    <div class="pg">
+      <div class="pl">Type</div>
+      <div class="field-help">Use one word like process, decision, or start.</div>
+      <input class="pf" id="flow-prop-type" placeholder="process">
+    </div>
+    <div class="pg">
+      <div class="pl">Description</div>
+      <div class="field-help">One sentence describing what the node does.</div>
+      <textarea class="pf" id="flow-prop-description" rows="4" placeholder="Validates request fields before branching."></textarea>
+    </div>
+    <div class="pg">
+      <div class="pl">Next</div>
+      <div class="field-help">Target step id (for example S3 or END).</div>
+      <input class="pf" id="flow-prop-next" placeholder="S3">
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<script src="../../js/tools/common-tool.js"></script>
+<script src="../../js/tools/design_tool_ui.js"></script>
+<script src="../../js/flow_codegen.js"></script>
+<script src="../../js/tools/flow_tool.js"></script>
+</body>
+</html>

@@ -43,6 +43,30 @@ function navigateToHome() {
     if (workspace) { workspace.style.display = 'none'; }
 }
 
+
+function saveSvgAsPng(svgId, fileName) {
+    var svg = document.getElementById(svgId);
+    if (!svg) { return; }
+    var xml = new XMLSerializer().serializeToString(svg);
+    var img = new Image();
+    img.onload = function() {
+        var canvas = document.createElement('canvas');
+        var rect = svg.getBoundingClientRect();
+        canvas.width = Math.max(1200, Math.floor(rect.width));
+        canvas.height = Math.max(700, Math.floor(rect.height));
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg') || '#0f1319';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        var link = document.createElement('a');
+        link.download = fileName || 'diagram.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        if (typeof toast === 'function') { toast('PNG exported', 'ok'); }
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+}
+
 /* ═══ CODE INPUT EXPAND/COLLAPSE ═══ */
 
 var codeInputExpanded = true;

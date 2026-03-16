@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Component Decomposition — Design Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/theme.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+<link rel="stylesheet" href="../../css/design-tools.css">
+</head>
+<body>
+<div id="workspace-page" style="display:block;">
+<div id="app">
+<header id="titlebar">
+  <button class="tb-btn" onclick="window.location.href='../../index.html'"><span class="icon">←</span> Home</button>
+  <div class="tb-sep"></div>
+  <div class="tb-logo"><div class="tb-logo-icon">CD</div>Component Decomposition</div>
+  <div class="tb-sep"></div>
+  <button class="tb-btn success" onclick="componentGenerateAndRender()"><span class="icon">⚙</span> Generate Code</button>
+  <button class="tb-btn" onclick="saveSvgAsPng('comp-svg','component-decomposition.png')"><span class="icon">🖼</span> Save as PNG</button>
+  <button class="tb-btn" onclick="toggleHelpPanel('component-help')"><span class="icon">❔</span> Help</button>
+  <div class="tb-spacer"></div>
+  <button class="theme-toggle" onclick="toggleTheme()"><span id="ti">☀</span><span id="tl">Light</span></button>
+</header>
+<div class="tool-help" id="component-help">
+  <div class="tool-help-card">
+    <div class="tool-help-title">Component Design Quick Steps</div>
+    <ol>
+      <li>Start with high-level blocks in the Toolbox (component/interface/service).</li>
+      <li>Click a canvas component to load editable fields in Properties.</li>
+      <li>Describe responsibilities and interfaces in one clear sentence each.</li>
+      <li>Run <strong>Generate Code</strong> for header/source/JSON scaffolding.</li>
+      <li>Copy generated code or save architecture image as PNG.</li>
+    </ol>
+  </div>
+</div>
+<div id="workspace" class="tool-workspace">
+  <div class="side-panel" id="left-panel">
+    <div class="panel-hd">Toolbox<button onclick="collapsePanel('l')" title="Collapse">◀</button></div>
+    <div class="palette">
+      <div class="pal-item"><div class="p-icon pi-s">▣</div>Component</div>
+      <div class="pal-item"><div class="p-icon pi-i">⇄</div>Interface</div>
+      <div class="pal-item"><div class="p-icon pi-f">◉</div>Service</div>
+      <div class="pal-item"><div class="p-icon pi-t">🧩</div>Adapter</div>
+    </div>
+    <div class="tool-config">
+      <div class="panel-hd panel-hd-mini">Generator Input</div>
+      <div class="pg">
+        <div class="pl">System Name</div>
+        <div class="field-help">Name used for generated file/class grouping.</div>
+        <input class="pf" id="comp-system-name" value="DesignStudioRuntime" placeholder="Example: PaymentRuntime">
+      </div>
+      <div class="pg">
+        <div class="pl">Components (name | responsibility | interface)</div>
+        <div class="field-help">One component per line with a short responsibility phrase.</div>
+        <textarea class="pf" id="comp-list" rows="8" placeholder="UILayer|Captures events|IUserCommand">UILayer|Collects user events|IUserCommand
+Orchestration|Routes tool actions|IOrchestrator
+Persistence|Stores and loads diagrams|IStorage</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div id="cc" class="tool-cc">
+    <div id="cw" class="tool-cw">
+      <button id="elb" onclick="expandPanel('l')" title="Expand">▶</button>
+      <button id="erb" onclick="expandPanel('r')" title="Expand">◀</button>
+      <svg id="comp-svg" class="fsm-svg tool-svg" viewBox="0 0 1200 700">
+        <g id="comp-node-1" class="comp-node tool-node" data-name="UI Layer" data-type="core" data-description="Dashboard and controls" data-interface="IUserCommand">
+          <rect x="120" y="90" width="260" height="150" rx="14" fill="none" stroke="var(--accent)" />
+          <text class="node-label" x="250" y="140" text-anchor="middle" fill="var(--text)">UI Layer</text>
+        </g>
+        <g id="comp-node-2" class="comp-node tool-node" data-name="Orchestration" data-type="core" data-description="Coordinates tool actions" data-interface="IOrchestrator">
+          <rect x="460" y="90" width="260" height="150" rx="14" fill="none" stroke="var(--accent2)" />
+          <text class="node-label" x="590" y="140" text-anchor="middle" fill="var(--text)">Orchestration</text>
+        </g>
+        <g id="comp-node-3" class="comp-node tool-node" data-name="Persistence" data-type="external" data-description="Stores and loads diagrams" data-interface="IStorage">
+          <rect x="800" y="90" width="260" height="150" rx="14" fill="none" stroke="var(--green)" />
+          <text class="node-label" x="930" y="140" text-anchor="middle" fill="var(--text)">Persistence</text>
+        </g>
+        <line x1="380" y1="165" x2="460" y2="165" stroke="var(--text)" />
+        <line x1="720" y1="165" x2="800" y2="165" stroke="var(--text)" />
+      </svg>
+      <div class="code-panel">
+        <div class="code-panel-head">
+          <strong>Generated Output</strong>
+          <div class="code-actions">
+            <select id="comp-output-type">
+              <option value="header">C++ Header</option>
+              <option value="source">C++ Source</option>
+              <option value="json">JSON</option>
+            </select>
+            <button class="tb-btn" onclick="componentGenerateAndRender()">Refresh</button>
+            <button class="tb-btn" onclick="copyComponentCode()">Copy</button>
+          </div>
+        </div>
+        <pre id="comp-code-output" class="code-output"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="side-panel" id="right-panel">
+    <div class="panel-hd">Properties<button onclick="collapsePanel('r')" title="Collapse">▶</button></div>
+    <div class="pg">
+      <div class="pl">Selected Component</div>
+      <div class="field-help">Component currently active from the canvas.</div>
+      <div class="tool-selected" id="comp-selected-name">—</div>
+    </div>
+    <div class="pg">
+      <div class="pl">Name</div>
+      <div class="field-help">Readable module name shown on the component box.</div>
+      <input class="pf" id="comp-prop-name" placeholder="Orchestration">
+    </div>
+    <div class="pg">
+      <div class="pl">Boundary Type</div>
+      <div class="field-help">Use core or external to indicate ownership.</div>
+      <input class="pf" id="comp-prop-type" placeholder="core">
+    </div>
+    <div class="pg">
+      <div class="pl">Description</div>
+      <div class="field-help">One sentence on component responsibility.</div>
+      <textarea class="pf" id="comp-prop-description" rows="4" placeholder="Coordinates tool actions and sequencing."></textarea>
+    </div>
+    <div class="pg">
+      <div class="pl">Interface</div>
+      <div class="field-help">Main API or contract used by this component.</div>
+      <input class="pf" id="comp-prop-interface" placeholder="IOrchestrator">
+    </div>
+  </div>
+</div>
+</div>
+</div>
+<script src="../../js/tools/common-tool.js"></script>
+<script src="../../js/tools/design_tool_ui.js"></script>
+<script src="../../js/component_codegen.js"></script>
+<script src="../../js/tools/component_tool.js"></script>
+</body>
+</html>
